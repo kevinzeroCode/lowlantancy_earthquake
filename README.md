@@ -28,6 +28,54 @@ The code is split into a small core library plus a thin FastAPI wrapper:
 - `src/earthquake/api.py`: FastAPI endpoints and dependency wiring.
 - `tests/`: Behavior-focused pytest coverage for each module.
 
+## System Diagram
+
+```mermaid
+flowchart LR
+    A[Client]
+    B[FastAPI Demo Endpoints]
+    C[GeoIndex / H3GeoIndex]
+    D[LocationRepository]
+    E[ConfigRepository]
+    F[TargetingService]
+    G[EligibilityPolicy]
+    H[SupersessionStore]
+    I[OutboxRepository]
+    J[Outbox Records]
+
+    A -->|POST /demo/users/{user_id}/location| B
+    A -->|POST /demo/users/{user_id}/config| B
+    A -->|POST /demo/alerts/evaluate| B
+    B --> C
+    B --> D
+    B --> E
+    B --> F
+    F --> C
+    F --> D
+    B --> G
+    G --> E
+    B --> H
+    B --> I
+    I --> J
+
+    subgraph Coarse Filtering
+        C
+        D
+        F
+    end
+
+    subgraph Fine Filtering
+        G
+        E
+    end
+
+    subgraph Correctness
+        H
+        I
+        J
+    end
+```
+
 ## Setup
 
 ```bash
